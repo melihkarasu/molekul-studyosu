@@ -9,6 +9,16 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
 };
 
 const STORAGE_KEY = '***';
+// XSS Prevention: HTML escape utility
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
         let glViewer = null;
         let activeModel = null;
         let currentSdfData = '';
@@ -251,7 +261,7 @@ const STORAGE_KEY = '***';
             const mName = String(m.name || m.trName || '').replace(/'/g, "\\\\'");
             const mTr = String(m.trName || m.name || '').replace(/'/g, "\\\\'");
             return `
-              <div class="p-3 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 transition cursor-pointer flex flex-col justify-between" onclick="loadMolecule('${mName}', '${mTr}')">
+              <div class="p-3 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 transition cursor-pointer flex flex-col justify-between" data-vibe-onclick="loadMolecule|t:${mName}|t:${mTr}>
                 <div>
                   <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-mistral-cream text-mistral-ink border border-mistral-beige-deep">${m.formula || '3D'}</span>
                   <h4 class="font-bold text-xs text-mistral-ink truncate mt-2 hover:text-mistral-orange">${m.trName || m.name}</h4>
@@ -259,7 +269,7 @@ const STORAGE_KEY = '***';
                 </div>
                 <div class="pt-2 border-t border-mistral-hairline-soft flex items-center justify-between mt-2.5 text-xs">
                   <span class="text-mistral-orange font-bold text-[10px]">3D Aç &rarr;</span>
-                  <button onclick="event.stopPropagation(); removeMolecule('${mName}')" class="text-mistral-slate hover:text-rose-500 text-xs"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                  <button data-vibe-onclick="stopprop|removeMolecule|t:${mName}" class="text-mistral-slate hover:text-rose-500 text-xs"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
               </div>
             `;
@@ -295,3 +305,4 @@ const STORAGE_KEY = '***';
           loadMolecule('caffeine', 'Kafein');
           renderShelf();
         });
+window.loadMolecule = loadMolecule;

@@ -54,16 +54,16 @@
           <!-- 3D Render Stili Seçici & Döndürme -->
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <div class="flex p-1 rounded-xl bg-white border border-mistral-hairline text-xs">
-              <button onclick="setRenderStyle('ballAndStick')" id="btn-st-ballAndStick" class="style-btn px-3 py-1 rounded-lg font-bold bg-teal-500 text-slate-950 transition shadow">Top & Çubuk</button>
-              <button onclick="setRenderStyle('sphere')" id="btn-st-sphere" class="style-btn px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition">Hacim Küresi</button>
-              <button onclick="setRenderStyle('stick')" id="btn-st-stick" class="style-btn px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition">Çubuklar</button>
-              <button onclick="setRenderStyle('wireframe')" id="btn-st-wireframe" class="style-btn px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition">Tel Kafes</button>
+              <button data-vibe-onclick="setRenderStyle|s:YmFsbEFuZFN0aWNr" id="btn-st-ballAndStick" class="style-btn px-3 py-1 rounded-lg font-bold bg-teal-500 text-slate-950 transition shadow">Top & Çubuk</button>
+              <button data-vibe-onclick="setRenderStyle|s:c3BoZXJl" id="btn-st-sphere" class="style-btn px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition">Hacim Küresi</button>
+              <button data-vibe-onclick="setRenderStyle|s:c3RpY2s=" id="btn-st-stick" class="style-btn px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition">Çubuklar</button>
+              <button data-vibe-onclick="setRenderStyle|s:d2lyZWZyYW1l" id="btn-st-wireframe" class="style-btn px-3 py-1 rounded-lg font-bold text-mistral-slate hover:text-white transition">Tel Kafes</button>
             </div>
 
-            <button onclick="toggleSpin()" id="btn-spin" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mistral-cream border border-mistral-hairline text-xs font-bold text-teal-300 transition flex items-center gap-1.5 shadow">
+            <button data-vibe-onclick="toggleSpin" id="btn-spin" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mistral-cream border border-mistral-hairline text-xs font-bold text-teal-300 transition flex items-center gap-1.5 shadow">
               <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span> <span id="label-spin">Döndür: Açık</span>
             </button>
-            <button onclick="resetCamera()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mistral-cream border border-mistral-hairline text-xs font-bold text-mistral-slate transition" title="Kamerayı Sıfırla">
+            <button data-vibe-onclick="resetCamera" class="px-3 py-1.5 rounded-xl bg-white hover:bg-mistral-cream border border-mistral-hairline text-xs font-bold text-mistral-slate transition" title="Kamerayı Sıfırla">
               Merkeze Al
             </button>
           </div>
@@ -85,7 +85,7 @@
           </div>
 
           <!-- Sağ Üst Favorileme Butonu -->
-          <button onclick="toggleSaveMolecule()" id="btn-save-mol" class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-xl bg-white hover:bg-white border border-mistral-hairline text-xs font-bold text-mistral-ink transition flex items-center gap-1.5 backdrop-blur-md shadow">
+          <button data-vibe-onclick="toggleSaveMolecule" id="btn-save-mol" class="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-xl bg-white hover:bg-white border border-mistral-hairline text-xs font-bold text-mistral-ink transition flex items-center gap-1.5 backdrop-blur-md shadow">
             <span id="star-icon"><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></span> <span id="label-save-mol">Laboratuvarıma Kaydet</span>
           </button>
         </div>
@@ -120,10 +120,10 @@
           </label>
           <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
-              <input type="text" id="input-mol-search" placeholder="Örn: Aspirin, Ibuprofen, Paracetamol, Dopamine, Serotonin, Nicotine, Glucose..." onkeyup="if(event.key==='Enter') searchMolecule()" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-mistral-hairline text-sm text-mistral-ink placeholder-slate-500 focus:border-teal-400 focus:outline-none font-mono">
+              <input type="text" id="input-mol-search" placeholder="Örn: Aspirin, Ibuprofen, Paracetamol, Dopamine, Serotonin, Nicotine, Glucose..." data-vibe-onkeydown="enter|searchMolecule" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-mistral-hairline text-sm text-mistral-ink placeholder-slate-500 focus:border-teal-400 focus:outline-none font-mono">
               <span class="absolute left-3.5 top-3 text-mistral-stone text-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
             </div>
-            <button onclick="searchMolecule()" class="px-6 py-2.5 rounded-xl text-mistral-ink font-boldbg-mistral-cream-light hover:bg-mistral-cream-deeper text-mistral-ink font-bold font-bold text-xs transition shrink-0">
+            <button data-vibe-onclick="searchMolecule" class="px-6 py-2.5 rounded-xl text-mistral-ink font-boldbg-mistral-cream-light hover:bg-mistral-cream-deeper text-mistral-ink font-bold font-bold text-xs transition shrink-0">
               Molekülü Getir
             </button>
           </div>
@@ -132,14 +132,14 @@
         <!-- Hızlı Popüler Moleküller -->
         <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
           <span class="text-mistral-stone text-[11px] mr-1">Seçkin Moleküller:</span>
-          <button onclick="loadPresetMolecule('caffeine', 'Kafein', 'C8H10N4O2')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Kafein</button>
-          <button onclick="loadPresetMolecule('aspirin', 'Aspirin', 'C9H8O4')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Aspirin</button>
-          <button onclick="loadPresetMolecule('acetaminophen', 'Parasetamol', 'C8H9NO2')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Parasetamol</button>
-          <button onclick="loadPresetMolecule('dopamine', 'Dopamin', 'C8H11NO2')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Dopamin</button>
-          <button onclick="loadPresetMolecule('serotonin', 'Serotonin', 'C10H12N2O')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Serotonin</button>
-          <button onclick="loadPresetMolecule('epinephrine', 'Adrenalin', 'C9H13NO3')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Adrenalin</button>
-          <button onclick="loadPresetMolecule('penicillin', 'Penisilin', 'C16H18N2O4S')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Penisilin</button>
-          <button onclick="loadPresetMolecule('water', 'Su', 'H2O')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Su</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:Y2FmZmVpbmU=|s:S2FmZWlu|s:QzhIMTBONE8y" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Kafein</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:YXNwaXJpbg==|s:QXNwaXJpbg==|s:QzlIOE80" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Aspirin</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:YWNldGFtaW5vcGhlbg==|s:UGFyYXNldGFtb2w=|s:QzhIOU5PMg==" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Parasetamol</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:ZG9wYW1pbmU=|s:RG9wYW1pbg==|s:QzhIMTFOTzI=" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Dopamin</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:c2Vyb3Rvbmlu|s:U2Vyb3Rvbmlu|s:QzEwSDEyTjJP" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Serotonin</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:ZXBpbmVwaHJpbmU=|s:QWRyZW5hbGlu|s:QzlIMTNOTzM=" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Adrenalin</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:cGVuaWNpbGxpbg==|s:UGVuaXNpbGlu|s:QzE2SDE4TjJPNFM=" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Penisilin</button>
+          <button data-vibe-onclick="loadPresetMolecule|s:d2F0ZXI=|s:U3U=|s:SDJP" class="px-2.5 py-1 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-mistral-slate transition">Su</button>
         </div>
       </div>
 
@@ -152,7 +152,7 @@
             </h3>
             <p class="text-mistral-slate text-xs">Kaydettiğiniz kimyasal bileşikler ve 3D modelleri.</p>
           </div>
-          <button onclick="clearSavedMolecules()" class="text-xs text-rose-400 hover:underline">Laboratuvarı Temizle</button>
+          <button data-vibe-onclick="clearSavedMolecules" class="text-xs text-rose-400 hover:underline">Laboratuvarı Temizle</button>
         </div>
 
         <div id="mol-shelf-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
