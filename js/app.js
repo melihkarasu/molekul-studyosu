@@ -8,7 +8,16 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
   return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
 };
 
-const STORAGE_KEY = '***';
+const STORAGE_KEY = 'vibe_molekul_lab';
+function isMolekulStandalone() {
+  if (typeof window !== 'undefined' && window.__VIBE_STANDALONE__ === true) return true;
+  if (typeof window !== 'undefined' && window.VibeRuntime && window.VibeRuntime.isStandalone === true) return true;
+  try {
+    const h = (window.location && window.location.hostname) || '';
+    const p = (window.location && window.location.protocol) || '';
+    return p === 'file:' || h.endsWith('.github.io');
+  } catch (_) { return false; }
+}
 // XSS Prevention: HTML escape utility
 function escapeHtml(str) {
     return String(str ?? '')
@@ -38,7 +47,7 @@ function escapeHtml(str) {
           const container = document.getElementById('g3d-viewport');
           if (!container || typeof $3Dmol === 'undefined') return;
 
-          container.innerHTML = '';
+          container.replaceChildren();
           const config = { backgroundColor: '#ffffff' };
           glViewer = $3Dmol.createViewer(container, config);
         }
@@ -48,8 +57,23 @@ function escapeHtml(str) {
           showLoading(true, `"${name}" 3D koordinatları PubChem'den çekiliyor...`);
 
           try {
-            const res = await fetch(`/api/molekul/data?name=${encodeURIComponent(name)}`);
-            const data = await res.json();
+            let data;
+            if (isMolekulStandalone()) {
+              const cleanName = String(name || 'caffeine').replace(/[^a-zA-Z0-9\s\-_,()]/g, '').slice(0, 50).trim();
+              const enc = encodeURIComponent(cleanName);
+              const [propRes, sdfRes] = await Promise.all([
+                fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${enc}/property/MolecularFormula,MolecularWeight,IUPACName,CanonicalSMILES/JSON`),
+                fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${enc}/SDF?record_type=3d`)
+              ]);
+              if (!propRes.ok || !sdfRes.ok) throw new Error('Molekül 3D verisi PubChem arşivinde bulunamadı');
+              const propData = await propRes.json();
+              const sdfText = await sdfRes.text();
+              const p = (propData.PropertyTable && propData.PropertyTable.Properties && propData.PropertyTable.Properties[0]) || {};
+              data = { success: true, name: cleanName, cid: p.CID || null, formula: p.MolecularFormula || '', weight: p.MolecularWeight || '', iupac: p.IUPACName || cleanName, smiles: p.CanonicalSMILES || p.ConnectivitySMILES || '', sdf: sdfText };
+            } else {
+              const res = await fetch(`/api/molekul/data?name=${encodeURIComponent(name)}`);
+              data = await res.json();
+            }
 
             if (!data.success || !data.sdf) {
               throw new Error(data.error || 'Molekül bulunamadı');
@@ -161,11 +185,11 @@ function escapeHtml(str) {
           document.getElementById('stat-cid').innerText = currentMolInfo.cid;
 
           // Atom sayısını SDF'den kabaca hesapla
-          const lines = currentSdfData.split('\\n');
+          const lines = currentSdfData.split(/\r?\n/);
           let atomCount = 0;
           if (lines.length > 3) {
-            const countsLine = lines[3].trim().split(/\\s+/);
-            atomCount = parseInt(countsLine[0]) || 0;
+            const countsLine = lines[3].trim().split(/\s+/);
+            atomCount = parseInt(countsLine[0], 10) || 0;
           }
           document.getElementById('stat-atoms').innerText = atomCount > 0 ? (atomCount + ' Atom') : '3D Koordinat';
         }
@@ -236,10 +260,10 @@ function escapeHtml(str) {
 
           if (star && label) {
             if (exists) {
-              star.innerText = '';
+              star.innerText = '★';
               label.innerText = 'Laboratuvarınızda Kayıtlı';
             } else {
-              star.innerText = '';
+              star.innerText = '☆';
               label.innerText = 'Laboratuvarıma Kaydet';
             }
           }
@@ -251,29 +275,29 @@ function escapeHtml(str) {
           const list = getSavedMolecules();
 
           if (list.length === 0) {
-            grid.innerHTML = '';
+            grid.replaceChildren();
             empty.classList.remove('hidden');
             return;
           }
 
           empty.classList.add('hidden');
-          grid.innerHTML = list.map(m => {
+          window.vibeSetHTML(grid, list.map(m => {
             const mName = String(m.name || m.trName || '').replace(/'/g, "\\\\'");
             const mTr = String(m.trName || m.name || '').replace(/'/g, "\\\\'");
             return `
-              <div class="p-3 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 transition cursor-pointer flex flex-col justify-between" data-vibe-onclick="loadMolecule|t:${mName}|t:${mTr}>
+              <div class="p-3 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 transition cursor-pointer flex flex-col justify-between" data-vibe-onclick="loadMolecule|${window.vibeEncodeToken(mName)}|${window.vibeEncodeToken(mTr)}">
                 <div>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-mistral-cream text-mistral-ink border border-mistral-beige-deep">${m.formula || '3D'}</span>
-                  <h4 class="font-bold text-xs text-mistral-ink truncate mt-2 hover:text-mistral-orange">${m.trName || m.name}</h4>
-                  <p class="text-[10px] text-mistral-slate font-mono mt-0.5">CID: ${m.cid || '-'}</p>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-mistral-cream text-mistral-ink border border-mistral-beige-deep">${escapeHtml(m.formula || '3D')}</span>
+                  <h4 class="font-bold text-xs text-mistral-ink truncate mt-2 hover:text-mistral-orange">${escapeHtml(m.trName || m.name)}</h4>
+                  <p class="text-[10px] text-mistral-slate font-mono mt-0.5">CID: ${escapeHtml(m.cid || '-')}</p>
                 </div>
                 <div class="pt-2 border-t border-mistral-hairline-soft flex items-center justify-between mt-2.5 text-xs">
                   <span class="text-mistral-orange font-bold text-[10px]">3D Aç &rarr;</span>
-                  <button data-vibe-onclick="stopprop|removeMolecule|t:${mName}" class="text-mistral-slate hover:text-rose-500 text-xs"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                  <button data-vibe-onclick="stopprop|removeMolecule|${window.vibeEncodeToken(mName)}" class="text-mistral-slate hover:text-rose-500 text-xs"><svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 </div>
               </div>
             `;
-          }).join('');
+          }).join(''));
         }
 
         function removeMolecule(name) {
@@ -286,8 +310,8 @@ function escapeHtml(str) {
           renderShelf();
         }
 
-        function clearSavedMolecules() {
-          if (!confirm('Laboratuvarınızdaki tüm kayıtları silmek istediğinize emin misiniz?')) return;
+        async function clearSavedMolecules() {
+          if (!(await window.VibeRuntime.confirm('Laboratuvarınızdaki tüm kayıtları silmek istediğinize emin misiniz?', { title: 'Kayıtları Temizle', confirmLabel: 'Tümünü Sil' }))) return;
           localStorage.removeItem(STORAGE_KEY);
           updateSaveButtonState();
           renderShelf();
